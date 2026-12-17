@@ -66,11 +66,9 @@ Build installers for your system into `dist/`:
 npm run dist
 ```
 
-GitHub Actions does this for every system when you push a version tag:
-
-```bash
-git tag v1.0.0 && git push origin v1.0.0
-```
+GitHub Actions builds every system whenever the game changes on `main`, and puts
+the apps on the release for the version in `package.json`. Raise that version
+to start a new release.
 
 The **Web version** workflow publishes `index.html` to GitHub Pages. Turn it on
 once in **Settings > Pages > Source: GitHub Actions**.
