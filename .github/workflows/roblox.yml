@@ -1,0 +1,45 @@
+name: Roblox checks
+
+on:
+  push:
+    branches: [main]
+    paths: ["roblox/**"]
+  pull_request:
+    paths: ["roblox/**"]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: roblox
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install toolchain
+        working-directory: .
+        run: |
+          mkdir -p "$HOME/bin" && cd "$HOME/bin"
+          curl -fsSL -o rojo.zip https://github.com/rojo-rbx/rojo/releases/download/v7.4.4/rojo-7.4.4-linux-x86_64.zip
+          curl -fsSL -o selene.zip https://github.com/Kampfkarren/selene/releases/download/0.27.1/selene-0.27.1-linux.zip
+          curl -fsSL -o stylua.zip https://github.com/JohnnyMorganz/StyLua/releases/download/v0.20.0/stylua-linux-x86_64.zip
+          for z in *.zip; do unzip -o -q "$z"; done
+          chmod +x rojo selene stylua
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+
+      - name: Roblox definitions for Selene
+        run: selene generate-roblox-std
+
+      - name: Check formatting
+        run: stylua --check src
+
+      - name: Lint
+        run: selene src
+
+      - name: Build place file
+        run: rojo build default.project.json -o SkyfallMaces.rbxlx
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SkyfallMaces-roblox
+          path: roblox/SkyfallMaces.rbxlx

@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.rbxl
+*.rbxlx
+roblox/sourcemap.json
+roblox/Packages/
+.DS_Store
+Thumbs.db

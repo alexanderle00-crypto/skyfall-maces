@@ -1,0 +1,31 @@
+{
+  "name": "skyfall-maces",
+  "productName": "Skyfall maces",
+  "version": "1.0.0",
+  "description": "3D mace PvP arena: slams, shields, bots, split screen and online play.",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac",
+    "dist:linux": "electron-builder --linux"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "io.github.skyfallmaces",
+    "productName": "Skyfall maces",
+    "artifactName": "SkyfallMaces-${version}-${os}-${arch}.${ext}",
+    "files": ["index.html", "electron/**", "build/icon.png"],
+    "directories": { "output": "dist" },
+    "publish": null,
+    "win": { "target": ["portable", "nsis"], "icon": "build/icon.png" },
+    "nsis": { "oneClick": true, "artifactName": "SkyfallMaces-Setup-${version}.${ext}" },
+    "portable": { "artifactName": "SkyfallMaces-${version}-portable.exe" },
+    "mac": { "target": ["dmg"], "category": "public.app-category.games", "icon": "build/icon.png" },
+    "linux": { "target": ["AppImage"], "category": "Game", "icon": "build/icon.png" }
+  }
+}
