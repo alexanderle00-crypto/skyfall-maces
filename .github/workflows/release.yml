@@ -1,8 +1,10 @@
 name: Build desktop apps
 
-# Builds the Windows, Mac and Linux apps and puts them on a GitHub release named
-# after the version in package.json (for example v1.0.0). Runs when the game or
-# app files change on main, or by hand from the Actions tab.
+# Builds the Windows, Mac and Linux apps and publishes them as a new GitHub
+# release. Each build gets its own version: the major.minor from package.json
+# plus the build number (1.0.7, 1.0.8, ...). Installed apps check these releases
+# and update themselves. Runs when the game or app files change on main, or by
+# hand from the Actions tab.
 on:
   push:
     branches: [main]
@@ -17,8 +19,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        # Mac only on hand-started runs: GitHub's Mac machines can queue for hours.
+        os: ${{ github.event_name == 'workflow_dispatch' && fromJSON('["windows-latest","ubuntu-latest","macos-latest"]') || fromJSON('["windows-latest","ubuntu-latest"]') }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: "false" # unsigned builds
     steps:
@@ -31,6 +35,15 @@ jobs:
 
       - run: npm ci
 
+      - name: Set version
+        id: version
+        shell: bash
+        run: |
+          base=$(node -p "require('./package.json').version.split('.').slice(0,2).join('.')")
+          v="$base.${{ github.run_number }}"
+          npm version "$v" --no-git-tag-version --allow-same-version
+          echo "tag=v$v" >> "$GITHUB_OUTPUT"
+
       - name: Build
         run: npx electron-builder --publish never
 
@@ -41,12 +54,9 @@ jobs:
             dist/*.exe
             dist/*.dmg
             dist/*.AppImage
+            dist/latest*.yml
+            dist/*.blockmap
           if-no-files-found: error
-
-      - name: Read version
-        id: version
-        shell: bash
-        run: echo "tag=v$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
 
       - name: Attach to release
         uses: softprops/action-gh-release@v2
@@ -55,9 +65,13 @@ jobs:
           name: Skyfall maces ${{ steps.version.outputs.tag }}
           target_commitish: ${{ github.sha }}
           body: |
-            Download the app for your computer below. Windows: the portable .exe runs without installing.
+            Download the app for your computer below.
+            Windows: the Setup .exe installs the game and keeps it up to date by itself.
+            The portable .exe runs without installing, and tells you when a new version is out.
             Or play in your browser: https://alexanderle00-crypto.github.io/skyfall-maces/
           files: |
             dist/*.exe
             dist/*.dmg
             dist/*.AppImage
+            dist/latest*.yml
+            dist/*.blockmap

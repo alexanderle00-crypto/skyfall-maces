@@ -19,13 +19,50 @@
     "appId": "io.github.skyfallmaces",
     "productName": "Skyfall maces",
     "artifactName": "SkyfallMaces-${version}-${os}-${arch}.${ext}",
-    "files": ["index.html", "electron/**", "build/icon.png"],
-    "directories": { "output": "dist" },
-    "publish": null,
-    "win": { "target": ["portable", "nsis"], "icon": "build/icon.png" },
-    "nsis": { "oneClick": true, "artifactName": "SkyfallMaces-Setup-${version}.${ext}" },
-    "portable": { "artifactName": "SkyfallMaces-${version}-portable.exe" },
-    "mac": { "target": ["dmg"], "category": "public.app-category.games", "icon": "build/icon.png" },
-    "linux": { "target": ["AppImage"], "category": "Game", "icon": "build/icon.png" }
+    "files": [
+      "index.html",
+      "electron/**",
+      "build/icon.png"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "alexanderle00-crypto",
+      "repo": "skyfall-maces",
+      "releaseType": "release"
+    },
+    "win": {
+      "target": [
+        "portable",
+        "nsis"
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "artifactName": "SkyfallMaces-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "SkyfallMaces-${version}-portable.exe"
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.games",
+      "icon": "build/icon.png"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Game",
+      "icon": "build/icon.png"
+    }
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
   }
 }

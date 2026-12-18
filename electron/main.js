@@ -2,6 +2,7 @@
 // same as in a browser (direct player-to-player link, needs internet).
 const { app, BrowserWindow, shell } = require('electron');
 const path = require('path');
+const { setupUpdates } = require('./updater');
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -26,6 +27,7 @@ function createWindow() {
 
 app.whenReady().then(() => {
   createWindow();
+  setupUpdates();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });

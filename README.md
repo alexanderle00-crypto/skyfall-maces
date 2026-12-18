@@ -16,9 +16,9 @@ or an updraft, then slam down: the longer the fall, the harder the hit.
 | How | What to do |
 | --- | --- |
 | **In a browser** | Play at **https://alexanderle00-crypto.github.io/skyfall-maces/**, or download `index.html` and double-click it. |
-| **Windows** | From [Releases](../../releases), download `SkyfallMaces-…-portable.exe` and run it. No install. Or use the Setup installer. |
-| **Mac** | Download the `.dmg` from Releases. The app isn't signed, so the first time: right-click it, choose **Open**, then **Open** again. |
-| **Linux** | Download the `.AppImage`, make it executable, run it. |
+| **Windows** | From [Releases](../../releases/latest), download `SkyfallMaces-Setup-….exe` and run it. It installs the game and **updates itself** when a new version comes out. Or use `SkyfallMaces-…-portable.exe`, which runs without installing and tells you when there's a new version. |
+| **Mac** | Download the `.dmg` from Releases (built when the workflow is run by hand from the Actions tab). It tells you when there's a new version. The app isn't signed, so the first time: right-click it, choose **Open**, then **Open** again. |
+| **Linux** | Download the `.AppImage`, make it executable, run it. It updates itself. |
 | **Roblox** | See [`roblox/`](roblox). Open the place file in Roblox Studio. |
 
 Windows may show "Windows protected your PC" because the app isn't signed:
@@ -66,9 +66,19 @@ Build installers for your system into `dist/`:
 npm run dist
 ```
 
-GitHub Actions builds every system whenever the game changes on `main`, and puts
-the apps on the release for the version in `package.json`. Raise that version
-to start a new release.
+### Releases and updates
+
+Whenever the game or app changes on `main`, GitHub Actions builds the Windows and
+Linux apps and publishes a new release, numbered from `package.json` plus the
+build number (1.0.2, 1.0.3, ...). Installed apps check for a new release when
+they start and every 2 hours:
+
+- **Windows Setup** and **Linux AppImage** download it in the background, then
+  offer to restart into it (or install it when you close the game).
+- **Windows portable** and **Mac** can't replace themselves, so they show a
+  message with a Download button.
+
+To build the Mac app too, run **Build desktop apps** by hand from the Actions tab.
 
 The **Web version** workflow publishes `index.html` to GitHub Pages. Turn it on
 once in **Settings > Pages > Source: GitHub Actions**.
